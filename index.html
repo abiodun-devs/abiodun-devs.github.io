@@ -473,6 +473,136 @@
       </div>
     </section>
 
+     <h3 class="subhead" id="agentops">Open-Source AI Engineering <small>A public, reproducible build of the agentic patterns I use in production work</small></h3>
+      <article class="feature">
+        <span class="badge build">Open-source build · in progress</span>
+        <h3>AgentOps Intelligence Platform</h3>
+        <p class="sub">Python · LangGraph · Ollama · FastAPI · PostgreSQL · Valkey/Redis · Prometheus · Grafana · OpenTelemetry · Docker</p>
+
+        <div class="feature-top">
+          <div>
+            <p>
+              A multi-agent system that takes a business request — <em>“analyse the quarterly sales data
+              and prepare a management report”</em> — and completes it with six specialised agents instead
+              of one large prompt. A supervisor plans the work, a research agent gathers context, an
+              analyst computes figures with typed tools, a critic verifies them, a report agent writes
+              the document, and an approval gate holds the release until a person signs it off.
+            </p>
+            <p>
+              The project is as much about the engineering around the agents as the agents themselves:
+              the platform measures its own latency, token use and cost, blocks unsafe inputs and tool
+              calls, keeps an audit trail, and reruns a labelled evaluation set whenever a prompt, model
+              or tool changes. It runs entirely on open-source software and local open-weight models —
+              no paid API.
+            </p>
+          </div>
+
+          <figure class="flow">
+            <svg viewBox="0 0 520 232" role="img" aria-label="Workflow: guard, supervisor, critic, report, human approval, finalize; the supervisor delegates to research and analyst agents, and the critic can send work back to the analyst.">
+              <defs>
+                <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path class="head" d="M0 0 8 4 0 8z"/>
+                </marker>
+              </defs>
+              <!-- main path -->
+              <path class="edge" marker-end="url(#ah)" d="M80 51H94"/>
+              <path class="edge" marker-end="url(#ah)" d="M166 51H180"/>
+              <path class="edge" marker-end="url(#ah)" d="M252 51H266"/>
+              <path class="edge" marker-end="url(#ah)" d="M338 51H352"/>
+              <path class="edge" marker-end="url(#ah)" d="M424 51H438"/>
+              <!-- supervisor <-> workers -->
+              <path class="edge" marker-start="url(#ah)" marker-end="url(#ah)" d="M116 70 66 150"/>
+              <path class="edge" marker-start="url(#ah)" marker-end="url(#ah)" d="M138 70 142 150"/>
+              <!-- critic -> analyst revision loop -->
+              <path class="edge loop" marker-end="url(#ah)" d="M217 70V167H182"/>
+              <text class="note" x="239" y="124">revise</text>
+
+              <rect class="node" x="10" y="34" width="70" height="34" rx="6"/><text class="lbl" x="45" y="55">guard</text>
+              <rect class="node" x="96" y="34" width="70" height="34" rx="6"/><text class="lbl" x="131" y="55">supervisor</text>
+              <rect class="node" x="182" y="34" width="70" height="34" rx="6"/><text class="lbl" x="217" y="55">critic</text>
+              <rect class="node" x="268" y="34" width="70" height="34" rx="6"/><text class="lbl" x="303" y="55">report</text>
+              <rect class="node human" x="354" y="34" width="70" height="34" rx="6"/><text class="lbl" x="389" y="55">approval</text>
+              <rect class="node" x="440" y="34" width="70" height="34" rx="6"/><text class="lbl" x="475" y="55">finalize</text>
+              <rect class="node" x="22" y="152" width="70" height="34" rx="6"/><text class="lbl" x="57" y="173">research</text>
+              <rect class="node" x="108" y="152" width="70" height="34" rx="6"/><text class="lbl" x="143" y="173">analyst</text>
+
+              <text class="note" x="45" y="24">input screen</text>
+              <text class="note" x="131" y="24">plan &amp; route</text>
+              <text class="note" x="217" y="24">verify</text>
+              <text class="note" x="389" y="24">human sign-off</text>
+              <text class="note" x="57" y="204">retrieval</text>
+              <text class="note" x="143" y="204">typed tools</text>
+              <text class="note" x="389" y="86">pauses here;</text>
+              <text class="note" x="389" y="98">state saved</text>
+            </svg>
+            <figcaption>
+              The workflow is an explicit LangGraph state machine: routing is code, not a prompt. The
+              dashed edge is a bounded revision loop; the highlighted node waits for a human decision.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>6</b><span>specialised agents in one checkpointed graph</span></div>
+          <div class="stat"><b>6</b><span>typed tools with per-agent permissions</span></div>
+          <div class="stat"><b>62</b><span>automated tests: unit, integration, security, regression</span></div>
+          <div class="stat"><b>18</b><span>red-team attacks across input, retrieval and tool layers</span></div>
+          <div class="stat"><b>11</b><span>services in the Docker Compose stack</span></div>
+        </div>
+
+        <div class="caps">
+          <div class="cap">
+            <h4>Orchestration &amp; tool use</h4>
+            <p>Supervisor-planned routing, a bounded ReAct loop in the analyst, and Pydantic-typed function calling: a safe calculator, read-only SQL, dataset analysis, retrieval, report rendering and an external API.</p>
+          </div>
+          <div class="cap">
+            <h4>Human-in-the-loop that survives restarts</h4>
+            <p>The graph is checkpointed in PostgreSQL, so a task paused for approval in one process can be approved and completed in another. Every decision is written to an append-only audit trail.</p>
+          </div>
+          <div class="cap">
+            <h4>Hallucination detection</h4>
+            <p>Every figure in an analysis must be traceable to tool evidence; a judge model from a different model family then reviews the reasoning. Failures are sent back for revision or escalated to a person.</p>
+          </div>
+          <div class="cap">
+            <h4>Evaluation &amp; regression gate</h4>
+            <p>A labelled task set scores routing, tool selection, grounding, retrieval, safety, latency and cost. The delivery pipeline refuses a change that makes quality or safety worse than the accepted baseline.</p>
+          </div>
+          <div class="cap">
+            <h4>Responsible AI by construction</h4>
+            <p>Prompt-injection screening on requests and retrieved documents, PII redaction, SQL parsed and restricted to a read-only role, and agents that can reach only their own tools.</p>
+          </div>
+          <div class="cap">
+            <h4>GenAIOps</h4>
+            <p>OpenTelemetry traces per agent, model and tool call; Prometheus metrics and a Grafana dashboard for latency, tokens, estimated cost, tool failures and approval rates; model routing by task complexity.</p>
+          </div>
+        </div>
+
+        <p class="status-note">
+          <strong>Status.</strong> The workflow, tools, guardrails and evaluation harness are verified by the
+          automated test suite using a scripted stand-in for the language model, and the pause-and-resume
+          path has been run against PostgreSQL and Redis. Benchmarks with real local models (Qwen2.5 and
+          Mistral via Ollama) are the next milestone and will be published here when measured.
+        </p>
+
+        <div class="tags">
+          <span class="tag">Multi-agent orchestration</span><span class="tag">Function calling</span>
+          <span class="tag">Agent memory</span><span class="tag">Human-in-the-loop</span>
+          <span class="tag">LLM evaluation</span><span class="tag">Red-teaming</span>
+          <span class="tag">Observability</span><span class="tag">CI/CD</span><span class="tag">Cost optimisation</span>
+        </div>
+
+        <div class="feature-links">
+          <!-- Upload the guide to the repo as assets/doc/AgentOps_Intelligence_Platform_Complete_Guide.pdf -->
+          <a class="btn primary" href="assets/doc/AgentOps_Intelligence_Platform_Complete_Guide.pdf" target="_blank" rel="noopener">Technical design guide (PDF)</a>
+          <!-- When the code is pushed, set the repository URL below and uncomment the line -->
+          <!-- <a class="btn" href="https://github.com/Faithful007/agentops-intelligence" target="_blank" rel="noopener">Source code on GitHub</a> -->
+        </div>
+      </article>
+
+      <p style="margin-top:18px;"><a href="https://github.com/Faithful007" target="_blank" rel="noopener">Explore my repositories →</a></p>
+    </section>
+
+    
     <section id="proposals">
       <h2>Proposals &amp; Roadmap</h2>
       <p class="section-intro">Extensions I have scoped and proposed but not yet implemented. These describe the direction the work is heading.</p>
